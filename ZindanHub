@@ -1,0 +1,248 @@
+-- SERVICES
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+-- PLAYER
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hum = char:WaitForChild("Humanoid")
+local hrp = char:WaitForChild("HumanoidRootPart")
+local cam = Workspace.CurrentCamera
+
+-- ================= GUI =================
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.ResetOnSpawn = false
+
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0,300,0,510)
+frame.Position = UDim2.new(0.5,-150,0.5,-255)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Active = true
+frame.Draggable = true
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1,0,0,45)
+title.BackgroundColor3 = Color3.fromRGB(35,35,35)
+title.Text = "STEAL A BRAINROT (MOBILE)"
+title.TextColor3 = Color3.new(1,1,1)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 18
+
+local closeBtn = Instance.new("TextButton", frame)
+closeBtn.Size = UDim2.new(0,40,0,40)
+closeBtn.Position = UDim2.new(1,-45,0,2)
+closeBtn.Text = "❌"
+closeBtn.BackgroundColor3 = Color3.fromRGB(170,0,0)
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 18
+closeBtn.BorderSizePixel = 0
+
+local miniBtn = Instance.new("TextButton", frame)
+miniBtn.Size = UDim2.new(0,40,0,40)
+miniBtn.Position = UDim2.new(1,-90,0,2)
+miniBtn.Text = "➖"
+miniBtn.BackgroundColor3 = Color3.fromRGB(90,90,90)
+miniBtn.TextColor3 = Color3.new(1,1,1)
+miniBtn.Font = Enum.Font.SourceSansBold
+miniBtn.TextSize = 20
+miniBtn.BorderSizePixel = 0
+
+local function button(text,y)
+	local b = Instance.new("TextButton", frame)
+	b.Size = UDim2.new(0.9,0,0,40)
+	b.Position = UDim2.new(0.05,0,0,y)
+	b.Text = text
+	b.BackgroundColor3 = Color3.fromRGB(60,60,60)
+	b.TextColor3 = Color3.new(1,1,1)
+	b.Font = Enum.Font.SourceSansBold
+	b.TextSize = 16
+	b.BorderSizePixel = 0
+	return b
+end
+
+-- ================= BUTTONS =================
+local tpF = button("➡️ Teleport Maju", 55)
+local tpB = button("⬅️ Teleport Mundur", 100)
+local setBaseBtn = button("📍 Set Base", 145)
+local tpBaseBtn = button("🏠 Teleport Base", 190)
+local noclipBtn = button("🚪 Noclip : OFF", 235)
+local speedBtn = button("⚡ Speed Boost", 280)
+local jumpBtn = button("🚀 High Jump", 325)
+local infJumpBtn = button("🦘 Infinite Jump : OFF", 370)
+local flyBtn = button("🪽 Fly Mode : OFF", 415)
+local autoGrabBtn = button("🧠 Auto Grab : OFF", 460)
+
+local openBtn = Instance.new("TextButton", gui)
+openBtn.Size = UDim2.new(0,60,0,60)
+openBtn.Position = UDim2.new(0,20,0.5,-30)
+openBtn.Text = "OPEN"
+openBtn.BackgroundColor3 = Color3.fromRGB(0,120,255)
+openBtn.TextColor3 = Color3.new(1,1,1)
+openBtn.Font = Enum.Font.SourceSansBold
+openBtn.TextSize = 16
+openBtn.Visible = false
+openBtn.BorderSizePixel = 0
+
+-- ================= SETTINGS =================
+local Settings = {
+	WalkSpeed = 16,
+	JumpPower = 50,
+	Noclip = false,
+	InfiniteJump = false,
+	Fly = false,
+	AutoGrab = false,
+	BaseCFrame = nil
+}
+
+local jarak = 7
+local minimized = false
+local fullSize = frame.Size
+
+-- ================= TELEPORT =================
+tpF.MouseButton1Click:Connect(function()
+	hrp.CFrame += hrp.CFrame.LookVector * jarak
+end)
+
+tpB.MouseButton1Click:Connect(function()
+	hrp.CFrame -= hrp.CFrame.LookVector * jarak
+end)
+
+setBaseBtn.MouseButton1Click:Connect(function()
+	Settings.BaseCFrame = hrp.CFrame
+	setBaseBtn.Text = "📍 Base Disimpan"
+end)
+
+tpBaseBtn.MouseButton1Click:Connect(function()
+	if Settings.BaseCFrame then
+		hrp.CFrame = Settings.BaseCFrame
+	end
+end)
+
+-- ================= NOCLIP =================
+noclipBtn.MouseButton1Click:Connect(function()
+	Settings.Noclip = not Settings.Noclip
+	noclipBtn.Text = Settings.Noclip and "🚪 Noclip : ON" or "🚪 Noclip : OFF"
+end)
+
+RunService.Stepped:Connect(function()
+	if Settings.Noclip then
+		for _,v in pairs(char:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.CanCollide = false
+			end
+		end
+	end
+end)
+
+-- ================= SPEED & JUMP =================
+speedBtn.MouseButton1Click:Connect(function()
+	Settings.WalkSpeed = 55
+	hum.WalkSpeed = Settings.WalkSpeed
+end)
+
+jumpBtn.MouseButton1Click:Connect(function()
+	Settings.JumpPower = 130
+	hum.UseJumpPower = true
+	hum.JumpPower = Settings.JumpPower
+end)
+
+infJumpBtn.MouseButton1Click:Connect(function()
+	Settings.InfiniteJump = not Settings.InfiniteJump
+	infJumpBtn.Text = Settings.InfiniteJump and "🦘 Infinite Jump : ON" or "🦘 Infinite Jump : OFF"
+end)
+
+UIS.JumpRequest:Connect(function()
+	if Settings.InfiniteJump then
+		hum:ChangeState(Enum.HumanoidStateType.Jumping)
+	end
+end)
+
+-- ================= FLY MODE =================
+local flyBV, flyBG
+
+flyBtn.MouseButton1Click:Connect(function()
+	Settings.Fly = not Settings.Fly
+	flyBtn.Text = Settings.Fly and "🪽 Fly Mode : ON" or "🪽 Fly Mode : OFF"
+
+	if Settings.Fly then
+		flyBV = Instance.new("BodyVelocity", hrp)
+		flyBV.MaxForce = Vector3.new(9e9,9e9,9e9)
+
+		flyBG = Instance.new("BodyGyro", hrp)
+		flyBG.MaxTorque = Vector3.new(9e9,9e9,9e9)
+		flyBG.CFrame = hrp.CFrame
+	else
+		if flyBV then flyBV:Destroy() end
+		if flyBG then flyBG:Destroy() end
+	end
+end)
+
+RunService.RenderStepped:Connect(function()
+	if Settings.Fly and flyBV and flyBG then
+		flyBV.Velocity = cam.CFrame.LookVector * 60
+		flyBG.CFrame = cam.CFrame
+	end
+end)
+
+-- ================= AUTO GRAB =================
+autoGrabBtn.MouseButton1Click:Connect(function()
+	Settings.AutoGrab = not Settings.AutoGrab
+	autoGrabBtn.Text = Settings.AutoGrab and "🧠 Auto Grab : ON" or "🧠 Auto Grab : OFF"
+end)
+
+task.spawn(function()
+	while task.wait(0.4) do
+		if Settings.AutoGrab then
+			for _,v in pairs(Workspace:GetDescendants()) do
+				if v:IsA("ProximityPrompt") and v.Enabled then
+					if (v.Parent.Position - hrp.Position).Magnitude < 12 then
+						pcall(function()
+							fireproximityprompt(v)
+						end)
+					end
+				end
+			end
+		end
+	end
+end)
+
+-- ================= MINIMIZE / CLOSE =================
+miniBtn.MouseButton1Click:Connect(function()
+	minimized = not minimized
+	if minimized then
+		frame.Size = UDim2.new(0,300,0,45)
+		for _,v in pairs(frame:GetChildren()) do
+			if v:IsA("TextButton") and v ~= closeBtn and v ~= miniBtn then
+				v.Visible = false
+			end
+		end
+	else
+		frame.Size = fullSize
+		for _,v in pairs(frame:GetChildren()) do
+			v.Visible = true
+		end
+	end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	openBtn.Visible = true
+end)
+
+openBtn.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	openBtn.Visible = false
+end)
+
+-- ================= RESPAWN =================
+player.CharacterAdded:Connect(function(c)
+	char = c
+	hum = c:WaitForChild("Humanoid")
+	hrp = c:WaitForChild("HumanoidRootPart")
+
+	hum.WalkSpeed = Settings.WalkSpeed
+	hum.JumpPower = Settings.JumpPower
+end)
